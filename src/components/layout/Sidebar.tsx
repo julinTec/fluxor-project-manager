@@ -6,31 +6,38 @@ import {
   ChartNoAxesGantt,
   Settings,
 } from "lucide-react"
+import { NavLink } from "react-router-dom"
 
 const menuItems = [
   {
     title: "Dashboard",
     icon: LayoutDashboard,
+    to: "/",
   },
   {
     title: "Projetos",
     icon: FolderKanban,
+    to: "/projetos",
   },
   {
     title: "Pendências",
     icon: ListTodo,
+    to: "/pendencias",
   },
   {
     title: "Financeiro",
     icon: DollarSign,
+    to: "/financeiro",
   },
   {
     title: "Gantt",
     icon: ChartNoAxesGantt,
+    to: "/gantt",
   },
   {
     title: "Configurações",
     icon: Settings,
+    to: "/config",
   },
 ]
 
@@ -46,13 +53,21 @@ export function Sidebar() {
           const Icon = item.icon
 
           return (
-            <button
+            <NavLink
               key={item.title}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-300 hover:bg-zinc-900 hover:text-white transition"
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                  isActive
+                    ? 'bg-cyan-500 text-zinc-950 font-medium'
+                    : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+                }`
+              }
             >
               <Icon size={20} />
               {item.title}
-            </button>
+            </NavLink>
           )
         })}
       </nav>
