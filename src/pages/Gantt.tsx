@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 // Gantt library
-import { Gantt as GanttComponent, ViewMode, Task as GanttTask } from "gantt-task-react"
+import { Gantt as GanttComponent, ViewMode, type Task as GanttTask } from "gantt-task-react"
 import "gantt-task-react/dist/index.css"
 
 type Status = "Planejamento" | "Em andamento" | "Concluído" | "Pausado" | "Em atraso"
@@ -26,7 +26,7 @@ function statusColor(status: Status) {
 }
 
 // Helper to create Gantt tasks from project stages
-function toGanttTask(id: string, name: string, start: string, end: string, progress = 0, dependencies?: string, color?: string): GanttTask {
+function toGanttTask(id: string, name: string, start: string, end: string, progress = 0, dependencies?: string[], color?: string): GanttTask {
 	return {
 		id,
 		name,
@@ -34,8 +34,10 @@ function toGanttTask(id: string, name: string, start: string, end: string, progr
 		end: new Date(end),
 		type: 'task',
 		progress,
-		dependencies: dependencies || undefined,
-		styles: `background: ${color || '#06b6d4'}; color: #fff; border-radius: 6px;`,
+		dependencies: dependencies?.length ? dependencies : undefined,
+		styles: {
+			backgroundColor: color || '#06b6d4',
+		},
 	}
 }
 
@@ -46,14 +48,14 @@ export function Gantt() {
 	const initial: GanttTask[] = useMemo(() => {
 		return [
 			toGanttTask('S-001', 'Planejamento', '2026-03-01', '2026-03-15', 100, undefined, statusColor('Concluído')),
-			toGanttTask('S-002', 'Design', '2026-03-16', '2026-04-15', 70, 'S-001', statusColor('Em andamento')),
-			toGanttTask('S-003', 'Desenvolvimento', '2026-04-16', '2026-06-30', 40, 'S-002', statusColor('Em andamento')),
-			toGanttTask('S-004', 'Testes', '2026-07-01', '2026-07-31', 0, 'S-003', statusColor('Planejamento')),
-			toGanttTask('S-005', 'Entrega', '2026-08-01', '2026-08-05', 0, 'S-004', statusColor('Planejamento')),
+			toGanttTask('S-002', 'Design', '2026-03-16', '2026-04-15', 70, ['S-001'], statusColor('Em andamento')),
+			toGanttTask('S-003', 'Desenvolvimento', '2026-04-16', '2026-06-30', 40, ['S-002'], statusColor('Em andamento')),
+			toGanttTask('S-004', 'Testes', '2026-07-01', '2026-07-31', 0, ['S-003'], statusColor('Planejamento')),
+			toGanttTask('S-005', 'Entrega', '2026-08-01', '2026-08-05', 0, ['S-004'], statusColor('Planejamento')),
 			// Another project
 			toGanttTask('P2-001', 'Kickoff', '2026-05-01', '2026-05-03', 100, undefined, statusColor('Concluído')),
-			toGanttTask('P2-002', 'MVP', '2026-05-04', '2026-07-15', 25, 'P2-001', statusColor('Em andamento')),
-			toGanttTask('P2-003', 'Beta', '2026-07-16', '2026-08-15', 0, 'P2-002', statusColor('Planejamento')),
+			toGanttTask('P2-002', 'MVP', '2026-05-04', '2026-07-15', 25, ['P2-001'], statusColor('Em andamento')),
+			toGanttTask('P2-003', 'Beta', '2026-07-16', '2026-08-15', 0, ['P2-002'], statusColor('Planejamento')),
 		]
 	}, [])
 
@@ -83,12 +85,11 @@ export function Gantt() {
 				<div className="flex items-center justify-between gap-4 mb-4">
 					<h3 className="text-white font-semibold">Cronograma Gantt</h3>
 
-					<div className="flex items-center gap-2">
-						<Button variant={view === ViewMode.Day ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Day)}>Dia</Button>
-						<Button variant={view === ViewMode.Week ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Week)}>Semana</Button>
-						<Button variant={view === ViewMode.Month ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Month)}>Mês</Button>
-						<Button variant={view === ViewMode.Quarter ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Quarter)}>Trimestre</Button>
-					</div>
+									<div className="flex items-center gap-2">
+							<Button variant={view === ViewMode.Day ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Day)}>Dia</Button>
+							<Button variant={view === ViewMode.Week ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Week)}>Semana</Button>
+							<Button variant={view === ViewMode.Month ? 'default' : 'outline'} onClick={() => changeView(ViewMode.Month)}>Mês</Button>
+						</div>
 				</div>
 
 				<div className="w-full">
@@ -98,7 +99,7 @@ export function Gantt() {
 						onDateChange={onDateChange}
 						onProgressChange={onProgressChange}
 						onDoubleClick={onDoubleClick}
-						listCellWidth={300}
+						listCellWidth="300px"
 						columnWidth={60}
 					/>
 				</div>
